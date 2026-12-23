@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using MediatR;
 using MetalCRM.Application.Clients.Commands.CreateClient;
 using MetalCRM.Application.Clients.Queries.GetClientById;
+using MetalCRM.Application.Clients.Queries.GetClients;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MetalCRM.API.Controllers;
@@ -10,6 +11,15 @@ namespace MetalCRM.API.Controllers;
 [Route("api/clients")]
 public class ClientsController(ISender sender) : ControllerBase
 {
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<ClientsPage>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ClientsPage>> GetClients([FromQuery] GetClientsQuery query, CancellationToken cancellationToken)
+    {
+        return Ok(await sender.Send(query, cancellationToken));
+    }
+
     [HttpGet("{id:guid}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [ProducesResponseType<ClientDto>(StatusCodes.Status200OK)]
